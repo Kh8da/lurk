@@ -89,6 +89,15 @@ function achievable(c, t = now()) {
   });
 }
 
+// Who a channel-locked campaign waits for: "A", "A or B", "A, B or C", or
+// "any of its 12 channels". Null when any channel with drops counts.
+function lockedTo(c) {
+  if (!c.channels) return null;
+  const names = c.channels.map((x) => x.name);
+  if (names.length > 3) return `any of its ${names.length} channels`;
+  return names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} or ${names[names.length - 1]}`;
+}
+
 function fitsChannel(c, ch) {
   if (c.channels) return c.channels.some((x) => x.login === ch.login);
   return !c.game.id || !ch.gameId || ch.gameId === c.game.id;
@@ -137,6 +146,9 @@ class Engine extends EventEmitter {
     this.status = { kind: 'idle' };
     this.badChannels = new Map();
     this.noChannelUntil = new Map();
+    // Campaigns whose last channel search found nothing live; kept between
+    // retries so their finish time doesn't flicker back every minute.
+    this.offline = new Set();
     this.doneLogged = new Set();
     this.hold = null; // 'schedule' | 'gaming' while farming is held from outside
     this.lastTick = 0;
@@ -253,15 +265,19 @@ class Engine extends EventEmitter {
     if (!w || w.campaignId !== c.id || !w.channel) {
       if (w && w.channel && this.channelFits(w.channel, c)) {
         w.campaignId = c.id;
+        this.offline.delete(c.id);
       } else {
         this.setStatus({ kind: 'searching', campaignId: c.id });
         this.changed();
         const ch = await this.findChannel(c);
         if (!ch) {
           this.noChannelUntil.set(c.id, now() + this.t.noChannel);
-          this.log('warn', `No live channels with drops for ${c.game.name} right now`, { gameId: c.game.id, quiet: true });
+          this.offline.add(c.id);
+          const who = lockedTo(c);
+          this.log('warn', who ? `Waiting for ${who} to go live with ${c.game.name}` : `No live channels with drops for ${c.game.name} right now`, { gameId: c.game.id, quiet: true });
           return 500;
         }
+        this.offline.delete(c.id);
         w = this.watch = {
           campaignId: c.id,
           channel: ch,
@@ -443,7 +459,7 @@ class Engine extends EventEmitter {
     for (const { c } of this.targets(t)) {
       if (phase(c, t) === 'upcoming') return { kind: 'waiting', reason: 'upcoming', campaignId: c.id, until: ts(c.startAt) };
       if (!eligible(c)) return { kind: 'waiting', reason: 'link', campaignId: c.id };
-      if (this.noChannelUntil.get(c.id) > t) return { kind: 'waiting', reason: 'offline', campaignId: c.id, until: this.noChannelUntil.get(c.id) };
+      if (this.noChannelUntil.get(c.id) > t) return { kind: 'waiting', reason: 'offline', campaignId: c.id, until: this.noChannelUntil.get(c.id), waitingFor: lockedTo(c) };
     }
     return { kind: 'waiting', reason: 'none' };
   }
@@ -760,19 +776,26 @@ class Engine extends EventEmitter {
   }
 
   // Rough finish times for the targets. Campaigns of one game farm together,
-  // different games one after another.
+  // different games one after another. A campaign with no live channel gets no
+  // finish time: nobody knows when one goes live, and the rest farm meanwhile.
   plan(t) {
     const out = new Map();
     let cursor = 0;
+    let waiting = 0;
     const gameStart = new Map();
     const targets = this.paused ? [] : this.targets(t);
     targets.forEach(({ c, auto }, i) => {
+      if (this.offline.has(c.id)) {
+        waiting++;
+        out.set(c.id, { index: i, auto, eta: null, waiting: true });
+        return;
+      }
       if (!gameStart.has(c.game.id)) gameStart.set(c.game.id, cursor);
       const done = gameStart.get(c.game.id) + needMinutes(c, t);
       cursor = Math.max(cursor, done);
-      out.set(c.id, { index: i, auto, eta: t + done * MIN });
+      out.set(c.id, { index: i, auto, eta: t + done * MIN, waiting: false });
     });
-    return { byId: out, count: targets.length, eta: targets.length ? t + cursor * MIN : null };
+    return { byId: out, count: targets.length, eta: targets.length > waiting ? t + cursor * MIN : null, waiting };
   }
 
   currentDrop(c) {
@@ -807,6 +830,7 @@ class Engine extends EventEmitter {
       kind: this.paused ? 'paused' : this.status.kind,
       hold: this.hold,
       reason: this.status.reason || null,
+      waitingFor: this.status.waitingFor || null,
       channel: w && w.channel && this.status.kind === 'watching' ? w.channel.name : null,
       game: wc ? wc.game.name : null,
       current: cur ? { label: dropLabel(cur), image: (cur.benefits.find((b) => b.image) || {}).image || null, minutes: cur.minutes, required: cur.required } : null,
@@ -833,7 +857,10 @@ class Engine extends EventEmitter {
         auto: p ? p.auto : false,
         need,
         eta: p ? p.eta : null,
-        late: need > 0 && (p ? p.eta : t + need * MIN) > deadline,
+        // Without a finish time, judge by the soonest it could possibly be done.
+        late: need > 0 && ((p && p.eta) || t + need * MIN) > deadline,
+        waiting: !!(p && p.waiting),
+        waitingFor: p && p.waiting ? lockedTo(c) : null,
         drops: c.drops.map((d) => ({
           ...d,
           label: dropLabel(d),
@@ -856,6 +883,7 @@ class Engine extends EventEmitter {
       queue: this.queue,
       targets: plan.count,
       queueEta: plan.eta,
+      queueWaiting: plan.waiting,
       paused: this.paused,
       status: this.status,
       watch: w && w.channel ? {
@@ -872,4 +900,4 @@ class Engine extends EventEmitter {
   }
 }
 
-module.exports = { Engine, rules: { earnable, phase, finished, eligible, needMinutes, achievable } };
+module.exports = { Engine, rules: { earnable, phase, finished, eligible, needMinutes, achievable, lockedTo } };

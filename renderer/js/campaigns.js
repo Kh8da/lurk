@@ -177,6 +177,9 @@ function Deadline({ c }) {
     const text = c.eta ? `won't finish in time (~${fmtEta(c.eta)})` : `needs ${fmtMinutes(c.need)}, not enough time left`;
     return html`<span class="dot" /><span class="warn-text" data-tip="Some rewards can't be earned before it ends. The ones that finish in time still count.">${text}</span>`;
   }
+  if (c.waiting) {
+    return html`<span class="dot" /><span data-tip="Nothing that counts for this is live, so there is no finish time yet. Lurk starts the moment a channel goes live.">needs ${fmtMinutes(c.need)} once live</span>`;
+  }
   if (c.eta) return html`<span class="dot" /><span class="eta">done ~${fmtEta(c.eta)}</span>`;
   return html`<span class="dot" /><span>${fmtMinutes(c.need)} to go</span>`;
 }
@@ -237,10 +240,13 @@ function CampaignCard({ c, s, onToast }) {
         <span class="grow" />
         ${cur && html`<span class="mono">${eta > 0 ? `Next reward in ${fmtMinutes(eta)}` : 'Claiming reward'}</span>`}
       </div>`;
+  } else if (lined && c.waiting) {
+    // Checked before "searching" so the strip doesn't flip during the retry each minute.
+    strip = c.waitingFor
+      ? html`<div class="strip warn"><${Icon} name="clock" size=${15} /> <span>Waiting for <b>${c.waitingFor}</b> to go live with ${c.game.name}. These drops only count on ${c.channels && c.channels.length === 1 ? 'that channel' : 'those channels'}.</span></div>`
+      : html`<div class="strip warn"><${Icon} name="clock" size=${15} /> <span>No live channels have drops for this right now. Lurk keeps checking.</span></div>`;
   } else if (lined && status.campaignId === c.id && status.kind === 'searching') {
     strip = html`<div class="strip"><i class="spinner" /> <span>Finding the best live channel</span></div>`;
-  } else if (lined && status.campaignId === c.id && status.kind === 'waiting' && status.reason === 'offline') {
-    strip = html`<div class="strip warn"><${Icon} name="clock" size=${15} /> <span>No live channels have drops for this right now. Lurk keeps checking.</span></div>`;
   } else if (queued && c.phase === 'upcoming') {
     strip = html`<div class="strip"><${Icon} name="clock" size=${15} /> <span>Joined. Lurk starts watching when the campaign opens.</span></div>`;
   } else if (lined) {

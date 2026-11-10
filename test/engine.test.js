@@ -49,6 +49,15 @@ test('eligible: unlinked campaigns only count with badge or emote rewards', () =
   assert.equal(rules.eligible(c), true);
 });
 
+test('lockedTo names up to three channels, then counts them', () => {
+  const locked = (...names) => ({ channels: names.map((name) => ({ login: name.toLowerCase(), name })) });
+  assert.equal(rules.lockedTo({ channels: null }), null);
+  assert.equal(rules.lockedTo(locked('Rainbow6Bravo')), 'Rainbow6Bravo');
+  assert.equal(rules.lockedTo(locked('A', 'B')), 'A or B');
+  assert.equal(rules.lockedTo(locked('A', 'B', 'C')), 'A, B or C');
+  assert.equal(rules.lockedTo(locked(...'ABCDEFGHIJKL')), 'any of its 12 channels');
+});
+
 test('joining, watching and auto-claiming a reward', async () => {
   const { engine } = demoEngine();
   const claimed = [];
@@ -77,6 +86,46 @@ test('autopilot leaves out campaigns that cannot finish in time', async () => {
   const names = engine.targets().map((t) => t.c.name);
   assert.ok(names.length > 0);
   assert.ok(!names.includes('Halloween Terror'), 'Halloween Terror needs 2 h with 1.5 h left');
+  engine.dispose();
+});
+
+test('a campaign locked to an offline channel says which one it waits for', async () => {
+  const { engine } = demoEngine({ timing: { noChannel: 5000 } });
+  await engine.refresh();
+  const stageB = [...engine.campaigns.values()].find((c) => c.name === 'Ignite Finals Stream B');
+  engine.join(stageB.id);
+  engine.start();
+  await waitFor(() => engine.status.kind === 'waiting' && engine.status.reason === 'offline');
+  assert.equal(engine.status.waitingFor, 'ignite_stage_b');
+  assert.equal(engine.summary().waitingFor, 'ignite_stage_b');
+  assert.equal(engine.activity[0].text, 'Waiting for ignite_stage_b to go live with Marvel Rivals');
+  assert.equal(engine.watch, null);
+  engine.dispose();
+});
+
+test('a campaign with no live channel gets no finish time, and the rest go ahead of it', async () => {
+  const { engine } = demoEngine({ timing: { noChannel: 5000 } });
+  await engine.refresh();
+  const byName = (name) => [...engine.campaigns.values()].find((c) => c.name === name);
+  const stageB = byName('Ignite Finals Stream B');
+  const owcs = byName('OWCS Stage 3 Playoffs');
+  engine.join(stageB.id);
+  engine.join(owcs.id);
+  // Before Lurk has looked, it plans Stream B first.
+  const before = engine.snapshot().campaigns.find((c) => c.id === owcs.id).eta;
+  engine.start();
+  await waitFor(() => engine.offline.has(stageB.id));
+  const snap = engine.snapshot();
+  const b = snap.campaigns.find((c) => c.id === stageB.id);
+  const o = snap.campaigns.find((c) => c.id === owcs.id);
+  assert.equal(b.eta, null);
+  assert.equal(b.waiting, true);
+  assert.equal(b.waitingFor, 'ignite_stage_b');
+  assert.equal(o.waitingFor, null);
+  assert.equal(b.late, false);
+  assert.equal(snap.queueWaiting, 1);
+  assert.ok(o.eta < before, 'OWCS no longer waits behind Stream B');
+  assert.equal(snap.queueEta, o.eta);
   engine.dispose();
 });
 

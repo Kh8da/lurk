@@ -244,6 +244,7 @@ function statusLine(a) {
   else if (f.kind === 'held') what = f.hold === 'gaming' ? 'on hold while you play' : 'on hold outside farming hours';
   else if (f.kind === 'paused') what = 'paused';
   else if (f.kind === 'searching') what = 'finding a channel';
+  else if (f.kind === 'waiting' && f.waitingFor) what = `waiting for ${f.waitingFor} to go live`;
   else if (f.kind === 'waiting' || f.autopilot) what = 'waiting for something to farm';
   return `${a.displayName}: ${what}${f.autopilot ? ' (Autopilot)' : ''}`;
 }
@@ -472,7 +473,7 @@ function openExternal(url) {
 function emptyEngine() {
   return {
     loaded: false, loading: false, error: null, lastRefresh: 0, campaigns: [], claimed: [], queue: [],
-    targets: 0, queueEta: null, paused: false, status: { kind: 'idle' }, watch: null, activity: [],
+    targets: 0, queueEta: null, queueWaiting: 0, paused: false, status: { kind: 'idle' }, watch: null, activity: [],
     settings: { ...settings.values, autopilot: false },
   };
 }

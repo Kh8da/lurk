@@ -41,7 +41,8 @@ function accountLine(a) {
   if (f.kind === 'searching') return `Finding a channel${f.game ? ` for ${f.game}` : ''}`;
   if (f.kind === 'paused') return 'Paused';
   if (f.kind === 'error') return 'Problem, retrying';
-  if (f.kind === 'waiting') return f.reason === 'offline' ? 'No live channels, retrying' : f.autopilot ? 'Autopilot, nothing to farm' : 'Waiting';
+  if (f.kind === 'waiting' && f.reason === 'offline') return f.waitingFor ? `Waiting for ${f.waitingFor}` : 'No live channels, retrying';
+  if (f.kind === 'waiting') return f.autopilot ? 'Autopilot, nothing to farm' : 'Waiting';
   return f.autopilot ? 'Autopilot, nothing to farm' : f.queued ? 'Starting' : 'Idle';
 }
 
@@ -258,7 +259,7 @@ function Dock({ s, goTo }) {
   } else {
     const why = st.reason === 'upcoming' ? `Starts in ${fmtSpan((st.until || 0) - Date.now())}`
       : st.reason === 'link' ? 'Waiting for you to link your account'
-      : st.reason === 'offline' ? 'No live channels with drops right now, checking again soon'
+      : st.reason === 'offline' ? (st.waitingFor ? `Waiting for ${st.waitingFor} to go live, checking every minute` : 'No live channels with drops right now, checking again soon')
       : st.kind === 'error' ? st.message
       : e.settings.autopilot ? 'Autopilot is on. Nothing you can earn right now, it keeps watching for new drops.'
       : 'Nothing to farm right now';
@@ -271,7 +272,9 @@ function Dock({ s, goTo }) {
       <div class="dock-left">${left}</div>
       <div class="dock-mid">${middle}</div>
       <div class="dock-right">
-        ${e.queueEta && !e.paused && html`<span class="dock-queue mono" data-tip="When everything lined up should be done">all done ~${fmtEta(e.queueEta)}</span>`}
+        ${e.queueEta && !e.paused && (e.queueWaiting
+          ? html`<span class="dock-queue mono" data-tip=${`When everything that can farm now should be done. ${e.queueWaiting} ${e.queueWaiting === 1 ? 'campaign is' : 'campaigns are'} waiting for a live channel.`}>done ~${fmtEta(e.queueEta)}, ${e.queueWaiting} waiting</span>`
+          : html`<span class="dock-queue mono" data-tip="When everything lined up should be done">all done ~${fmtEta(e.queueEta)}</span>`)}
         ${more > 0 && html`<span class="dock-queue mono">+${more} lined up</span>`}
         ${otherFarming.length > 0 && html`<span class="dock-queue mono accent" data-tip=${otherFarming.map((a) => `${a.displayName}: ${accountLine(a)}`).join('\n')}>+${otherFarming.length} ${otherFarming.length === 1 ? 'account' : 'accounts'}</span>`}
         <button class="icon-btn" data-tip=${e.paused ? 'Resume' : 'Pause'} onClick=${() => api.pause(!e.paused)}><${Icon} name=${e.paused ? 'play' : 'pause'} size=${17} /></button>

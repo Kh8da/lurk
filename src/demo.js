@@ -110,6 +110,11 @@ const CAMPAIGNS = [
   ['g-pz', 'Planet Zoo 2 Founders', 2 * D + 3 * H, 12 * D, true, null, [
     ['Zookeeper Cap', 60, 0],
   ]],
+  // Counts on one channel only, and that channel is offline (see OFFLINE).
+  ['g-rivals', 'Ignite Finals Stream B', -1 * D, 5 * D, true, ['ignite_stage_b'], [
+    ['Spray - Finals Night', 60, 0],
+    ['Nameplate - Stage B', 120, 0],
+  ]],
 ];
 
 // Shows up 15 s after start, to try the "new drops for starred games" alert.
@@ -117,6 +122,9 @@ const LATE_CAMPAIGN = ['g-ow', 'Overwatch Anniversary', -1 * H, 14 * D, true, nu
   ['Anniversary Player Icon', 30, 0],
   ['Legendary Loot Box', 120, 0],
 ]];
+
+// Channels that never come online, to show a campaign waiting for its channel.
+const OFFLINE = new Set(['ignite_stage_b']);
 
 const STREAMERS = ['nightfallgg', 'kestrel_tv', 'mira_plays', 'pixelpatrol', 'oatmilkdad', 'lowgroundlena', 'rustbucket_tv', 'hollowpine', 'spoonfedgg'];
 
@@ -323,7 +331,7 @@ class DemoClient {
       const gameId = known ? known.gameId : c ? c.game.id : null;
       return {
         id: `u-${login}`, login, name: login, avatar: avatar(login, '#2a3f6b'),
-        online: true, viewers: 9000 - i * 1500, gameId, gameName: null, title: 'Drops enabled',
+        online: !OFFLINE.has(login), viewers: OFFLINE.has(login) ? 0 : 9000 - i * 1500, gameId, gameName: null, title: 'Drops enabled',
       };
     }));
   }
