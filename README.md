@@ -16,7 +16,7 @@ Lurk is a Windows app that farms Twitch Drops for you. Sign in with Twitch, join
 
 It never downloads video. Watching costs a few tiny requests every 20 seconds, so you can leave it running while you play.
 
-All screenshots below are from the real app on a real account.
+The screenshots are from the real app on a real account.
 
 <p align="center">
   <img src="docs/screens/campaigns.png" alt="Lurk farming a Riders Republic campaign with Autopilot on" width="100%">
@@ -26,26 +26,26 @@ All screenshots below are from the real app on a real account.
 
 **Farming**
 
-- **Autopilot.** One switch and Lurk farms every campaign your account can earn. Starred games go first, then whatever ends soonest. Campaigns that can't finish a single reward before they end are skipped, because Twitch only pays out complete drops.
-- **Smart channel picking.** One channel can count for several campaigns at once. Lurk picks the live channel that covers the most of yours, so they progress together.
+- **Autopilot.** Turn it on and Lurk farms every campaign your account can earn, starred games first, then whatever ends soonest. It skips campaigns that can't finish a single reward before they end, because Twitch only pays out complete drops.
+- **Channel picking.** One channel can count for several campaigns at once, so Lurk picks the live channel that covers the most of yours and they progress together.
 - **Several accounts at once.** Add as many Twitch accounts as you like. Each one farms on its own, and "Join on all accounts" joins a campaign everywhere with one click.
 - **Auto-claim.** Rewards are claimed as soon as they unlock, including the ones you earn by watching on your own.
 - **Channel points.** The 15-minute bonus on the channel being watched is collected too.
 - **Finish times.** Every campaign shows when it should be done, or warns you when it can't finish before it ends.
 
-**Keeping you in the loop**
+**Alerts and stats**
 
 - **Alerts** for claimed rewards, finished campaigns, joined campaigns ending soon, new drops for games you starred, and being signed out. They go to Windows notifications, your own Telegram bot and/or a Discord channel.
 - **Telegram remote control.** Send your bot `/status`, `/pause`, `/resume`, `/autopilot on` or `/today` from your phone.
 - **Mini widget.** A small always-on-top window with every account's current reward and progress.
 - **Stats.** Rewards per week and month, hours farmed per day, channel points, per account.
 
-**Comfort**
+**Extras**
 
 - **Link accounts page.** Many drops only count once your game account is linked on Twitch. Lurk lists every game waiting on a link, how many rewards each one unlocks, and checks again by itself when you come back.
 - **Star games you own.** Lurk can read your Steam and Epic libraries and star those games for you.
 - **Schedule.** Farm only during the hours you pick, and hold automatically while a fullscreen game is running.
-- **Quiet by design.** Lives in the tray, starts with Windows if you want, and updates itself.
+- **Tray.** Lurk stays in the tray, starts with Windows if you want, and updates itself.
 
 <table>
   <tr>
@@ -85,7 +85,7 @@ New versions download in the background and install the next time Lurk starts.
 - **Campaigns and progress** come from the same Twitch endpoints the Twitch website and app use.
 - **Watching.** Every 20 seconds Lurk asks Twitch for the stream's playlist and touches its newest video segments without downloading them. That is what makes Twitch count you as a viewer.
 - **Claiming.** Lurk checks your drop inventory every few minutes and claims anything that's ready.
-- **When Twitch changes something.** Twitch sometimes renames the internal requests Lurk relies on. Lurk notices, fetches the current names, and carries on. If that isn't enough, an update follows.
+- **When Twitch changes something.** Twitch sometimes renames the internal requests Lurk relies on. Lurk notices, fetches the current names and keeps going. If that isn't enough, an update follows.
 
 ## Privacy
 
@@ -97,8 +97,8 @@ What stays on your PC:
 What can leave your PC, and how to stop it (Settings, **Help and privacy**):
 
 - **Problem reports** you send yourself. You see exactly what's included before sending. Your Twitch names are only included if you tick the box.
-- **Crash reports.** The error and the last log lines, with your Twitch names replaced by "account-1", "account-2". On by default, one switch to turn off.
-- **Anonymous usage stats.** Lurk's version and how many accounts it runs, every few hours. No names. One switch to turn off.
+- **Crash reports.** The error and the last log lines, with your Twitch names replaced by "account-1", "account-2". These are on by default, and you can turn them off.
+- **Anonymous usage stats.** Lurk's version and how many accounts it runs, every few hours, without names. You can turn these off too.
 
 Lurk never sends your sessions or tokens anywhere except Twitch.
 
@@ -108,7 +108,7 @@ Lurk never sends your sessions or tokens anywhere except Twitch.
 No. Automated watching is against Twitch's Terms of Service. Plenty of people farm drops with tools like this, but use it knowing that.
 
 **Can my account get banned?**
-It's possible. From what's public, Twitch rarely acts on small-scale drop farming; the more common outcome is drops that stop counting. Twitch doesn't flag you for sharing an internet connection; what stands out is the pattern. Lurk doesn't run the real video player, and several accounts doing the same thing around the clock from one address look like a bot. The more accounts you run, the higher the risk. Don't use an account you can't afford to lose.
+It's possible. From what's public, Twitch rarely acts on small-scale drop farming; the more common outcome is drops that stop counting. Twitch doesn't flag you for sharing an internet connection, but the pattern stands out. Lurk doesn't run the real video player, and several accounts doing the same thing around the clock from one address look like a bot. The more accounts you run, the higher the risk. Don't use an account you can't afford to lose.
 
 **Why does a campaign say "Link account"?**
 The game's publisher only grants those rewards to a linked game account. Open the **Link accounts** tab, link the game on its site, and come back. Lurk picks it up by itself.
