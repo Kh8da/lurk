@@ -1,3 +1,5 @@
+<h1 align="center">Lurk: a Twitch Drops farmer for Windows</h1>
+
 <p align="center">
   <img src="docs/banner.png" alt="Lurk: watches Twitch for you and claims the drops" width="100%">
 </p>
@@ -12,7 +14,7 @@
   <a href="#build-it-yourself">Build it yourself</a>
 </p>
 
-Lurk is a Windows app that farms Twitch Drops for you. Sign in with Twitch, join the campaigns you want (or turn on Autopilot), and close the window. Lurk keeps a stream "open" in the background, follows your progress and claims every reward the moment it unlocks.
+**Lurk is a free Windows app that farms Twitch Drops for you.** Sign in with Twitch, join the campaigns you want (or turn on Autopilot), and close the window. Lurk keeps a stream "open" in the background, follows your progress and claims every reward the moment it unlocks.
 
 It never downloads video. Watching costs a few tiny requests every 20 seconds, so you can leave it running while you play.
 
@@ -202,6 +204,14 @@ Releases go to an R2 bucket with `npm run dist` then `npm run release`, with `CL
 - [Preact](https://preactjs.com) and [htm](https://github.com/developit/htm).
 
 Lurk is not affiliated with or endorsed by Twitch. Game names, box art and reward images belong to their owners.
+
+## More from Kh8da
+
+- [Lyric Status](https://github.com/Kh8da/lyric-status): live song lyrics on your Discord profile
+- [Snap](https://github.com/Kh8da/Snap): a tiny screenshot tool for Windows
+- [unhidden](https://github.com/Kh8da/unhidden): a Steam account switcher that shows the accounts Steam hides
+- [freezetime](https://github.com/Kh8da/freezetime): pauses your music when a CS2 round goes live
+- [BestMessageLogger](https://github.com/Kh8da/BestMessageLogger): a Vencord plugin that shows deleted and edited Discord messages
 
 ## License
 
